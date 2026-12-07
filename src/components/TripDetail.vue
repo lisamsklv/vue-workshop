@@ -4,6 +4,7 @@ import { useWeatherService } from '@/service/useWeatherService';
 import { useTripsStore } from '@/state/useTripsStore';
 import { useQuery } from '@tanstack/vue-query';
 import { computed } from 'vue';
+import { RouterLink } from 'vue-router';
 
 const props = defineProps<{ id: Trip['id'] }>();
 const tripsStore = useTripsStore();
@@ -36,6 +37,7 @@ const { isFetching, data, error } = useQuery({
     <p>Length: {{ tripLengthString }}</p>
     <p>Coordinates: <span v-if="isFetching">Loading...</span><span v-else>{{ data }}</span></p>
     <p v-if="!!error">{{ error }}</p>
+    <RouterLink :to="{ name: 'home' }">Back to overview</RouterLink>
 </template>
 
 <style scoped></style>

@@ -3,6 +3,8 @@ import { type Trip } from '@/App.vue'
 import { useWeatherService } from '@/service/useWeatherService'
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, type Ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useTripsStore } from '@/state/useTripsStore'
 
 const formModel: Ref<Trip> = ref({} as Trip)
 const errors = ref<Partial<Record<keyof Trip, string>>>({})
@@ -13,6 +15,8 @@ const tripLengthString = computed((): '-' | 'short' | 'medium' | 'long' => {
   if (len < 14) return 'medium'
   return 'long'
 })
+const router = useRouter()
+const tripsStore = useTripsStore()
 
 const validateForm = (): boolean => {
   errors.value = {}
@@ -21,13 +25,25 @@ const validateForm = (): boolean => {
   }
   return !errors.value.name
 }
-const submitHandler = ($event: SubmitEvent) => {
+const submitHandler = () => {
   if (!validateForm()) {
     alert('form is invalid')
     return
   }
 
-  console.log('form submitted', $event, formModel.value)
+  const newTrip: Trip = {
+    id: Date.now(),
+    name: formModel.value.name,
+    description: formModel.value.description ?? '',
+    date: formModel.value.date ?? '',
+    length: formModel.value.length ?? 0,
+  }
+
+  tripsStore.addTrip(newTrip)
+  router.push({ name: 'home' })
+}
+const onCancel = () => {
+  router.push({ name: 'home' })
 }
 
 const weatherService = useWeatherService();
@@ -60,6 +76,7 @@ const { isFetching, data: geolocationInfo } = useQuery({
       <input id="tripLength" type="text" v-model.number="formModel.length" />
     </div>
     <button type="submit">Submit</button>
+    <button type="button" @click="onCancel">Cancel</button>
   </form>
 
   <p>Trip "{{ formModel.name }}" will be created.</p>
